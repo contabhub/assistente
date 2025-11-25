@@ -26,6 +26,16 @@
   align-items: center;
 }
 
+.logoText {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: var(--bg-gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 .logoImage {
   height: auto;
   width: auto;

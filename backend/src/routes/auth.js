@@ -1,31 +1,45 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const pool = require("../config/database");
+const supabase = require("../config/database");
 
 const router = express.Router();
 const saltRounds = 10;
 
 // Rota de registro de usuário
 router.post("/register", async (req, res) => {
-  const { email, password, full_name } = req.body;
+  const { email, password, nome } = req.body;
 
   try {
     // Verifica se o usuário já existe
-    const [existingUser] = await pool.query("SELECT * FROM users WHERE email = ?", [email]);
+    const { data: existingUser, error: checkError } = await supabase
+      .from("usuarios")
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
 
-    if (existingUser.length > 0) {
+    if (existingUser) {
       return res.status(400).json({ error: "E-mail já cadastrado." });
     }
 
     // Criptografa a senha
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
+    const senha_hash = await bcrypt.hash(password, saltRounds);
 
     // Insere o usuário no banco de dados
-    await pool.query(
-      "INSERT INTO users (email, password_hash, full_name) VALUES (?, ?, ?)",
-      [email, hashedPassword, full_name]
-    );
+    const { data: newUser, error: insertError } = await supabase
+      .from("usuarios")
+      .insert({
+        email,
+        senha_hash,
+        nome
+      })
+      .select()
+      .single();
+
+    if (insertError) {
+      console.error("Erro ao inserir usuário:", insertError);
+      return res.status(500).json({ error: "Erro ao registrar usuário." });
+    }
 
     res.status(201).json({ message: "Usuário cadastrado com sucesso!" });
   } catch (error) {
@@ -40,26 +54,18 @@ router.post("/login", async (req, res) => {
 
   try {
     // Busca o usuário no banco de dados
-    const [user] = await pool.query(`
-      SELECT 
-        id, 
-        email, 
-        full_name,
-        password_hash,
-         avatar_url,
-         role
-      FROM users
-      WHERE email = ?
-    `, [email]);
+    const { data: userData, error: userError } = await supabase
+      .from("usuarios")
+      .select("id, email, nome, senha_hash, foto_url")
+      .eq("email", email)
+      .single();
 
-    if (user.length === 0) {
+    if (userError || !userData) {
       return res.status(400).json({ error: "E-mail ou senha inválidos." });
     }
 
-    const userData = user[0];
-
     // Verifica se a senha está correta
-    const validPassword = await bcrypt.compare(password, userData.password_hash);
+    const validPassword = await bcrypt.compare(password, userData.senha_hash);
 
     if (!validPassword) {
       return res.status(400).json({ error: "E-mail ou senha inválidos." });
@@ -72,15 +78,14 @@ router.post("/login", async (req, res) => {
       { expiresIn: "1h" }
     );
 
-    // Retorna tudo que o frontend precisa (sem password_hash)
+    // Retorna tudo que o frontend precisa (sem senha_hash)
     res.json({
       token,
       user: {
         id: userData.id,
         email: userData.email,
-        full_name: userData.full_name,
-        avatar_url: userData.avatar_url,
-        role: userData.role
+        nome: userData.nome,
+        foto_url: userData.foto_url
       }
     });
   } catch (error) {
@@ -103,21 +108,30 @@ router.post("/reset-password", async (req, res) => {
 
   try {
     // Verifica se o usuário existe
-    const [user] = await pool.query("SELECT * FROM users WHERE email = ?", [email]);
+    const { data: user, error: userError } = await supabase
+      .from("usuarios")
+      .select("id")
+      .eq("email", email)
+      .single();
 
     // Não expõe se existe ou não
-    if (user.length === 0) {
+    if (userError || !user) {
       return res.status(200).json({ message: "Se o e-mail existir, a senha será redefinida." });
     }
 
     // Criptografa a nova senha
-    const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+    const senha_hash = await bcrypt.hash(newPassword, saltRounds);
 
     // Atualiza a senha no banco
-    await pool.query(
-      "UPDATE users SET password_hash = ? WHERE email = ?",
-      [hashedPassword, email]
-    );
+    const { error: updateError } = await supabase
+      .from("usuarios")
+      .update({ senha_hash })
+      .eq("email", email);
+
+    if (updateError) {
+      console.error("Erro ao atualizar senha:", updateError);
+      return res.status(500).json({ error: "Erro ao redefinir senha." });
+    }
 
     res.status(200).json({ message: "Se o e-mail existir, a senha será redefinida." });
   } catch (error) {
