@@ -1,0 +1,109 @@
+.container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bg-secondary);
+  padding: var(--spacing-md);
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--color-bg-primary);
+  border-radius: 8px;
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: var(--spacing-sm);
+  color: var(--color-text-primary);
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-xl);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.field label {
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.field input {
+  padding: var(--padding-sm);
+  border: 1px solid var(--color-form-border);
+  border-radius: 4px;
+  background-color: var(--color-form-bg);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+}
+
+.button {
+  padding: var(--padding-sm);
+  background-color: var(--color-button-normal);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  margin-top: var(--spacing-sm);
+}
+
+.button:hover {
+  background-color: var(--color-button-hover);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error {
+  padding: var(--spacing-sm);
+  background-color: rgba(239, 68, 68, 0.1);
+  color: var(--color-error);
+  border-radius: 4px;
+  text-align: center;
+}
+
+.link {
+  text-align: center;
+  margin-top: var(--spacing-md);
+  color: var(--color-text-secondary);
+}
+
+.link a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.link a:hover {
+  text-decoration: underline;
+}
+

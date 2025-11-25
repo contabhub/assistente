@@ -7,7 +7,7 @@ const verifyToken = (req, res, next) => {
 
   try {
     const verified = jwt.verify(token.replace("Bearer ", ""), process.env.JWT_SECRET);
-    req.user = verified; // Adiciona os dados do usuário ao request
+    req.user = verified; // Adiciona os dados do usuário ao request.
     next();
   } catch (error) {
     res.status(400).json({ error: "Token inválido!" });
